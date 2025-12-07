@@ -62,6 +62,60 @@ with st.sidebar:
             try:
                 st.session_state.data = pd.read_csv(uploaded_file)
                 st.success(f"✅ Loaded {len(st.session_state.data)} rows")
+
+                # Target Column Selection
+                st.subheader("🎯 Target Column")
+                categorical_cols = st.session_state.data.select_dtypes(
+                    include=['object', 'category']).columns.tolist()
+
+                # Check if 'Class' column exists
+                default_target = 'Class' if 'Class' in st.session_state.data.columns else (
+                    categorical_cols[0] if categorical_cols else None
+                )
+
+                if categorical_cols:
+                    target_column_upload = st.selectbox(
+                        "Select target column for classification:",
+                        categorical_cols,
+                        index=categorical_cols.index(
+                            default_target) if default_target in categorical_cols else 0,
+                        key="upload_target_column"
+                    )
+
+                    # Show class distribution
+                    class_counts = st.session_state.data[target_column_upload].value_counts(
+                    )
+                    st.write(
+                        f"**Classes found:** {', '.join(map(str, class_counts.index.tolist()))}")
+                else:
+                    st.warning(
+                        "⚠️ No categorical columns found. Please ensure your CSV has a target class column.")
+
+                # Test Size Configuration
+                st.subheader("📊 Train-Test Split")
+                test_size_upload = st.slider(
+                    "Test Size (%)",
+                    min_value=10,
+                    max_value=50,
+                    value=20,
+                    step=5,
+                    key="upload_test_size"
+                ) / 100
+                # st.session_state.upload_test_size = test_size_upload
+
+                # Display split information
+                total_samples = len(st.session_state.data)
+                test_samples = int(total_samples * test_size_upload)
+                train_samples = total_samples - test_samples
+
+                col1, col2, col3 = st.columns(3)
+                with col1:
+                    st.metric("Total Samples", total_samples)
+                with col2:
+                    st.metric("Training Samples", train_samples)
+                with col3:
+                    st.metric("Testing Samples", test_samples)
+
             except Exception as e:
                 st.error(f"Error loading file: {str(e)}")
 
@@ -276,6 +330,34 @@ if st.session_state.data is not None:
         with col4:
             st.metric("Missing Values", df.isnull().sum().sum())
 
+        # Additional metrics row for uploaded datasets
+        if data_source == "Upload Dataset" and 'upload_test_size' in st.session_state:
+            st.divider()
+            st.subheader("📈 Data Split Information")
+
+            total_samples = len(df)
+            test_samples = int(
+                total_samples * st.session_state.upload_test_size)
+            train_samples = total_samples - test_samples
+
+            metric_cols = st.columns(4)
+
+            with metric_cols[0]:
+                st.metric("Total Samples", total_samples)
+
+            with metric_cols[1]:
+                st.metric("Training Samples", f"{train_samples}",
+                          f"{(train_samples/total_samples*100):.1f}%")
+
+            with metric_cols[2]:
+                st.metric("Testing Samples", f"{test_samples}",
+                          f"{(test_samples/total_samples*100):.1f}%")
+
+            with metric_cols[3]:
+                # For uploaded data, this shows original data count
+                st.metric("Generated Data Samples",
+                          "N/A" if data_source == "Upload Dataset" else total_samples)
+
         st.subheader("Dataset Preview")
         st.dataframe(df.head(10), use_container_width=True)
 
@@ -336,15 +418,41 @@ if st.session_state.data is not None:
         # Determine target column
         if 'Class' in df.columns:
             target_column = 'Class'
+        elif data_source == "Upload Dataset" and 'upload_target_column' in st.session_state:
+            target_column = st.session_state.upload_target_column
         else:
             categorical_cols = df.select_dtypes(
                 include=['object', 'category']).columns.tolist()
             if categorical_cols:
                 target_column = st.selectbox(
-                    "Select target column:", categorical_cols)
+                    "Select target column:", categorical_cols, key="training_target_column")
             else:
                 st.error("No categorical column found for classification target.")
                 st.stop()
+
+        # Display dataset information
+        st.info(
+            f"🎯 Target Column: **{target_column}** | 📊 Classes: **{df[target_column].nunique()}**")
+
+        # Show data split metrics
+        actual_test_size = st.session_state.get(
+            'upload_test_size', test_size if data_source == "Generate Synthetic Data" else 0.2)
+        total_count = len(df)
+        test_count = int(total_count * actual_test_size)
+        train_count = total_count - test_count
+
+        metric_row = st.columns(4)
+        with metric_row[0]:
+            st.metric("Total Samples", total_count)
+        with metric_row[1]:
+            st.metric("Training Samples", train_count)
+        with metric_row[2]:
+            st.metric("Testing Samples", test_count)
+        with metric_row[3]:
+            if data_source == "Generate Synthetic Data":
+                st.metric("Generated Data Samples", total_count)
+            else:
+                st.metric("Uploaded Data", "✓")
 
         # Algorithm selection
         st.subheader("Select Algorithms")
@@ -383,10 +491,18 @@ if st.session_state.data is not None:
                             df,
                             target_column=target_column,
                             scaler_type=scaler_map[scaler_type],
-                            test_size=test_size,
+                            test_size=actual_test_size,
                             random_state=random_seed,
                             stratify=stratified_split
                         )
+
+                        # Store split information in session state
+                        st.session_state.train_test_info = {
+                            'total_samples': len(df),
+                            'training_samples': len(X_train),
+                            'testing_samples': len(X_test),
+                            'generated_samples': len(df) if data_source == "Generate Synthetic Data" else 0
+                        }
 
                         # Handle imbalance
                         imbalance_map = {
@@ -457,6 +573,27 @@ if st.session_state.data is not None:
 
                         st.success(
                             f"✅ Successfully trained {len(models)} model(s)!")
+
+                        # Display training summary
+                        st.subheader("📊 Training Summary")
+                        summary_cols = st.columns(4)
+
+                        info = st.session_state.train_test_info
+
+                        with summary_cols[0]:
+                            st.metric("Total Samples", info['total_samples'])
+                        with summary_cols[1]:
+                            st.metric("Training Samples",
+                                      info['training_samples'])
+                        with summary_cols[2]:
+                            st.metric("Testing Samples",
+                                      info['testing_samples'])
+                        with summary_cols[3]:
+                            if info['generated_samples'] > 0:
+                                st.metric("Generated Data Samples",
+                                          info['generated_samples'])
+                            else:
+                                st.metric("Data Source", "Uploaded CSV")
 
                     except Exception as e:
                         st.error(f"Error during training: {str(e)}")
