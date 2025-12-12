@@ -272,7 +272,9 @@ This project is open-source and available under the MIT License.
 
 ## 👥 Authors
 
-- Your Name - Initial work
+- Sydrick Parra - Coding, Documentation
+- Almira Calingacion - Coding, Documentation
+- Angelo Umacam - Coding, Documentation
 
 ## 🙏 Acknowledgments
 
