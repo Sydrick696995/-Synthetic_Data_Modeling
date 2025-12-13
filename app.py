@@ -177,26 +177,9 @@ with st.sidebar:
                                 'std': std
                             }
 
-        # Sampling configuration
-        st.subheader("Sampling Configuration")
-
-        n_samples = st.number_input(
-            "Number of Samples",
-            min_value=100,
-            max_value=50000,
-            value=1000,
-            step=100
-        )
-
-        test_size = st.slider(
-            "Test Size (%)",
-            min_value=10,
-            max_value=50,
-            value=20,
-            step=5
-        ) / 100
-
         # Cross-validation settings
+        st.subheader("📈 Cross-Validation Configuration")
+        
         use_cv = st.checkbox("Enable K-Fold Cross-Validation", value=True)
 
         if use_cv:
@@ -270,6 +253,43 @@ with st.sidebar:
             help="Maximum number of iterations for models like SVC, MLP, Linear SVC"
         )
 
+        # Sample Size & Train/Test Split Configuration
+        st.subheader("📊 Sample Size & Train/Test Split Configuration")
+        
+        # Sync number of samples with max_iter
+        n_samples = max_iter
+        # st.info(f"ℹ️ Number of samples automatically set to match Max Iterations: **{n_samples:,}**")
+        
+        # Test Size slider
+        test_size_percent = st.slider(
+            "Test Size",
+            min_value=10,
+            max_value=50,
+            value=30,
+            step=5,
+            help="Percentage of data used for testing"
+        )
+        
+        # Calculate train/test split
+        test_size = test_size_percent / 100
+        train_percent = 100 - test_size_percent
+        test_samples = int(n_samples * test_size)
+        train_samples = n_samples - test_samples
+        
+        # Display the split information
+        st.markdown(f"**Test: {test_size_percent}% / Train: {train_percent}%**")
+        
+        # Display calculated sample counts
+        split_col1, split_col2 = st.columns(2)
+        with split_col1:
+            st.metric("Training Samples", f"{train_samples:,}", 
+                     delta=f"{train_percent}%", delta_color="normal")
+        with split_col2:
+            st.metric("Testing Samples", f"{test_samples:,}", 
+                     delta=f"{test_size_percent}%", delta_color="normal")
+        
+        st.divider()
+
         n_estimators = st.number_input(
             "Number of Estimators (Ensemble Models)",
             min_value=10,
@@ -280,7 +300,7 @@ with st.sidebar:
         )
 
         # Generate button
-        if st.button("Generate Data", type="primary", use_container_width=True):
+        if st.button("🚀 Generate Data and Train Models", type="primary", use_container_width=True):
             with st.spinner("Generating synthetic data..."):
                 try:
                     st.session_state.data = generate_synthetic_data(
