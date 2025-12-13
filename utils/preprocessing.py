@@ -6,8 +6,16 @@ import pandas as pd
 import numpy as np
 from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler, MaxAbsScaler
 from sklearn.model_selection import train_test_split
-from imblearn.over_sampling import SMOTE
-from imblearn.under_sampling import RandomUnderSampler
+try:
+    from imblearn.over_sampling import SMOTE
+    from imblearn.under_sampling import RandomUnderSampler
+    IMBLEARN_AVAILABLE = True
+except ImportError:
+    IMBLEARN_AVAILABLE = False
+    SMOTE = None
+    RandomUnderSampler = None
+    print("Warning: imbalanced-learn not installed. Imbalance handling will be disabled.")
+
 from typing import Tuple, Optional
 
 
@@ -87,6 +95,10 @@ def handle_imbalance(
         Balanced X, y
     """
     if method.lower() == 'none':
+        return X, y
+
+    if not IMBLEARN_AVAILABLE:
+        print("Warning: imbalanced-learn not available. Returning original data.")
         return X, y
 
     elif method.lower() == 'smote':

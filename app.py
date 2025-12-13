@@ -13,7 +13,8 @@ from datetime import datetime
 from utils.data_generator import generate_synthetic_data, generate_medical_data
 from utils.eda import (
     perform_eda, plot_distributions, plot_correlations,
-    plot_class_distribution, plot_feature_by_class, generate_summary_statistics
+    plot_class_distribution, plot_feature_by_class, generate_summary_statistics,
+    plot_2d_features, plot_3d_features
 )
 from utils.preprocessing import preprocess_data, handle_imbalance, get_class_weights
 from utils.modeling import train_models, evaluate_model, cross_validate_model, plot_confusion_matrix, compare_models
@@ -45,10 +46,10 @@ st.markdown(
 
 # Sidebar configuration
 with st.sidebar:
-    st.header("⚙️ Configuration")
+    st.header("Configuration")
 
     # Data Source Selection
-    st.subheader("📊 Data Source")
+    st.subheader(" Data Source")
     data_source = st.radio(
         "Choose data source:",
         ["Generate Synthetic Data", "Upload Dataset"],
@@ -61,10 +62,10 @@ with st.sidebar:
         if uploaded_file is not None:
             try:
                 st.session_state.data = pd.read_csv(uploaded_file)
-                st.success(f"✅ Loaded {len(st.session_state.data)} rows")
+                st.success(f"Loaded {len(st.session_state.data)} rows")
 
                 # Target Column Selection
-                st.subheader("🎯 Target Column")
+                st.subheader("Target Column")
                 categorical_cols = st.session_state.data.select_dtypes(
                     include=['object', 'category']).columns.tolist()
 
@@ -92,7 +93,7 @@ with st.sidebar:
                         "⚠️ No categorical columns found. Please ensure your CSV has a target class column.")
 
                 # Test Size Configuration
-                st.subheader("📊 Train-Test Split")
+                st.subheader("Train-Test Split")
                 test_size_upload = st.slider(
                     "Test Size (%)",
                     min_value=10,
@@ -120,7 +121,7 @@ with st.sidebar:
                 st.error(f"Error loading file: {str(e)}")
 
     else:  # Generate Synthetic Data
-        st.subheader("🎲 Feature Configuration")
+        st.subheader("Feature Configuration")
 
         # Feature and class input
         features_input = st.text_area(
@@ -139,7 +140,7 @@ with st.sidebar:
         classes = [c.strip() for c in classes_input.split(',') if c.strip()]
 
         # Class-specific settings
-        st.subheader("🎯 Class-Specific Settings")
+        st.subheader("Class-Specific Settings")
 
         class_params = {}
 
@@ -177,7 +178,7 @@ with st.sidebar:
                             }
 
         # Sampling configuration
-        st.subheader("📈 Sampling Configuration")
+        st.subheader("Sampling Configuration")
 
         n_samples = st.number_input(
             "Number of Samples",
@@ -241,7 +242,7 @@ with st.sidebar:
         )
 
         # Performance settings
-        st.subheader("⚡ Performance vs Speed Trade-off")
+        st.subheader("Performance vs Speed Trade-off")
 
         training_mode = st.select_slider(
             "Training Mode",
@@ -258,7 +259,7 @@ with st.sidebar:
         }
 
         # Model Hyperparameters
-        st.subheader("🎛️ Model Hyperparameters")
+        st.subheader("Model Hyperparameters")
 
         max_iter = st.number_input(
             "Max Iterations (Iterative Models)",
@@ -279,7 +280,7 @@ with st.sidebar:
         )
 
         # Generate button
-        if st.button("🚀 Generate Data", type="primary", use_container_width=True):
+        if st.button("Generate Data", type="primary", use_container_width=True):
             with st.spinner("Generating synthetic data..."):
                 try:
                     st.session_state.data = generate_synthetic_data(
@@ -290,7 +291,7 @@ with st.sidebar:
                         random_state=random_seed
                     )
                     st.success(
-                        f"✅ Generated {n_samples} samples successfully!")
+                        f"Generated {n_samples} samples successfully!")
                 except Exception as e:
                     st.error(f"Error generating data: {str(e)}")
 
@@ -300,10 +301,10 @@ if st.session_state.data is not None:
 
     # Create tabs
     tab1, tab2, tab3, tab4 = st.tabs([
-        "📊 Data Overview",
-        "📈 Exploratory Analysis",
-        "🤖 Model Training",
-        "📉 Model Evaluation"
+        "Data Overview",
+        "Exploratory Analysis",
+        "Model Training",
+        "Model Evaluation"
     ])
 
     # Tab 1: Data Overview
@@ -333,7 +334,7 @@ if st.session_state.data is not None:
         # Additional metrics row for uploaded datasets
         if data_source == "Upload Dataset" and 'upload_test_size' in st.session_state:
             st.divider()
-            st.subheader("📈 Data Split Information")
+            st.subheader("Data Split Information")
 
             total_samples = len(df)
             test_samples = int(
@@ -411,6 +412,102 @@ if st.session_state.data is not None:
             if fig:
                 st.plotly_chart(fig, use_container_width=True)
 
+        # Feature Visualization (2D and 3D)
+        if 'Class' in df.columns and len(numerical_features) >= 2:
+            st.subheader("Feature Visualization")
+            
+            # Create columns for plot type selection
+            plot_col1, plot_col2 = st.columns([1, 3])
+            
+            with plot_col1:
+                st.markdown("**Select plot type**")
+                plot_type = st.radio(
+                    "Select plot type",
+                    options=["2D Plot", "3D Plot"],
+                    key="plot_type_radio",
+                    label_visibility="collapsed"
+                )
+            
+            with plot_col2:
+                if plot_type == "2D Plot":
+                    # 2D Plot Controls
+                    st.markdown("**Select features**")
+                    feat_col1, feat_col2 = st.columns(2)
+                    
+                    with feat_col1:
+                        x_feature_2d = st.selectbox(
+                            "Select X-axis feature",
+                            numerical_features,
+                            key="x_feature_2d"
+                        )
+                    
+                    with feat_col2:
+                        # Filter out the selected X feature from Y options
+                        y_options_2d = [f for f in numerical_features if f != x_feature_2d]
+                        if y_options_2d:
+                            y_feature_2d = st.selectbox(
+                                "Select Y-axis feature",
+                                y_options_2d,
+                                key="y_feature_2d"
+                            )
+                        else:
+                            y_feature_2d = numerical_features[0]
+                    
+                    # Plot 2D visualization
+                    if x_feature_2d and y_feature_2d:
+                        fig_2d = plot_2d_features(df, x_feature_2d, y_feature_2d, 'Class')
+                        if fig_2d:
+                            st.plotly_chart(fig_2d, use_container_width=True)
+                        else:
+                            st.warning("Plotly is required for 2D visualization. Please install plotly.")
+                
+                elif plot_type == "3D Plot" and len(numerical_features) >= 3:
+                    # 3D Plot Controls
+                    st.markdown("**Select features**")
+                    feat_col1, feat_col2, feat_col3 = st.columns(3)
+                    
+                    with feat_col1:
+                        x_feature_3d = st.selectbox(
+                            "Select X-axis feature",
+                            numerical_features,
+                            key="x_feature_3d"
+                        )
+                    
+                    with feat_col2:
+                        # Filter out selected X feature
+                        y_options_3d = [f for f in numerical_features if f != x_feature_3d]
+                        if y_options_3d:
+                            y_feature_3d = st.selectbox(
+                                "Select Y-axis feature",
+                                y_options_3d,
+                                key="y_feature_3d"
+                            )
+                        else:
+                            y_feature_3d = numerical_features[0]
+                    
+                    with feat_col3:
+                        # Filter out both X and Y features
+                        z_options_3d = [f for f in numerical_features if f not in [x_feature_3d, y_feature_3d]]
+                        if z_options_3d:
+                            z_feature_3d = st.selectbox(
+                                "Select Z-axis feature",
+                                z_options_3d,
+                                key="z_feature_3d"
+                            )
+                        else:
+                            z_feature_3d = numerical_features[0]
+                    
+                    # Plot 3D visualization
+                    if x_feature_3d and y_feature_3d and z_feature_3d:
+                        fig_3d = plot_3d_features(df, x_feature_3d, y_feature_3d, z_feature_3d, 'Class')
+                        if fig_3d:
+                            st.plotly_chart(fig_3d, use_container_width=True)
+                        else:
+                            st.warning("Plotly is required for 3D visualization. Please install plotly.")
+                
+                elif plot_type == "3D Plot" and len(numerical_features) < 3:
+                    st.warning("⚠️ 3D visualization requires at least 3 numerical features. Please add more features to your dataset.")
+
     # Tab 3: Model Training
     with tab3:
         st.header("Model Training")
@@ -432,7 +529,7 @@ if st.session_state.data is not None:
 
         # Display dataset information
         st.info(
-            f"🎯 Target Column: **{target_column}** | 📊 Classes: **{df[target_column].nunique()}**")
+            f"Target Column: **{target_column}** | Classes: **{df[target_column].nunique()}**")
 
         # Show data split metrics
         actual_test_size = st.session_state.get(
@@ -470,10 +567,10 @@ if st.session_state.data is not None:
 
         with col2:
             if selected_algorithms:
-                st.info(f"✅ {len(selected_algorithms)} algorithm(s) selected")
+                st.info(f"{len(selected_algorithms)} algorithm(s) selected")
 
         # Train button
-        if st.button("🎯 Train Models", type="primary", use_container_width=True):
+        if st.button("Train Models", type="primary", use_container_width=True):
             if not selected_algorithms:
                 st.warning("Please select at least one algorithm.")
             else:
@@ -572,10 +669,10 @@ if st.session_state.data is not None:
                         progress_bar.empty()
 
                         st.success(
-                            f"✅ Successfully trained {len(models)} model(s)!")
+                            f"Successfully trained {len(models)} model(s)!")
 
                         # Display training summary
-                        st.subheader("📊 Training Summary")
+                        st.subheader("Training Summary")
                         summary_cols = st.columns(4)
 
                         info = st.session_state.train_test_info
