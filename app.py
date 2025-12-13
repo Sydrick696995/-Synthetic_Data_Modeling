@@ -28,6 +28,183 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# Custom CSS for better styling
+st.markdown("""
+<style>
+    /* Main container styling */
+    .main .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+    }
+    
+    /* Card-like containers */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    
+    .stTabs [data-baseweb="tab"] {
+        height: 60px;
+        white-space: pre-wrap;
+        background-color: #0e1117;
+        border-radius: 10px 10px 0px 0px;
+        gap: 8px;
+        padding-top: 15px;
+        padding-bottom: 15px;
+        padding-left: 20px;
+        padding-right: 20px;
+        border: 1px solid #31333F;
+        font-size: 1.1rem;
+        margin: 0 4px;
+    }
+    
+    .stTabs [aria-selected="true"] {
+        background-color: #262730;
+        border-bottom: 4px solid #FF4B4B;
+        font-weight: bold;
+    }
+    
+    /* Metric cards */
+    div[data-testid="stMetricValue"] {
+        font-size: 1.8rem;
+        font-weight: bold;
+    }
+    
+    div[data-testid="stMetricLabel"] {
+        font-size: 1rem;
+        color: #9CA3AF;
+    }
+    
+    /* Dataframe styling */
+    .dataframe {
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #31333F;
+    }
+    
+    /* Button styling */
+    .stButton > button {
+        border-radius: 10px;
+        height: 3.2rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        margin: 10px 0;
+    }
+    
+    .stButton > button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(255, 75, 75, 0.25);
+    }
+    
+    /* Sidebar styling */
+    .sidebar .sidebar-content {
+        background: linear-gradient(180deg, #1a1d29 0%, #0e1117 100%);
+    }
+    
+    /* Expander styling */
+    .streamlit-expanderHeader {
+        background-color: #262730;
+        border-radius: 8px;
+        padding: 1.2rem;
+        font-size: 1.1rem;
+        margin: 5px 0;
+    }
+    
+    /* Divider styling */
+    hr {
+        border: none;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #31333F, transparent);
+        margin: 2.5rem 0;
+    }
+    
+    /* Success/Error message styling */
+    .stAlert {
+        border-radius: 10px;
+        border-left: 5px solid;
+        padding: 1.2rem;
+    }
+    
+    /* Custom header styling */
+    .custom-header {
+        background: linear-gradient(90deg, #FF4B4B, #FF6B6B);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+    
+    /* Gradient text for titles */
+    .gradient-text {
+        background: linear-gradient(90deg, #FF4B4B, #FF9A3C);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Feature card styling */
+    .feature-card {
+        background: linear-gradient(135deg, #262730, #31333F);
+        padding: 2rem;
+        border-radius: 15px;
+        border-left: 5px solid #FF4B4B;
+        height: 100%;
+        transition: transform 0.3s ease;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    /* Welcome section */
+    .welcome-section {
+        background: linear-gradient(135deg, #1F2937, #111827);
+        padding: 3rem;
+        border-radius: 20px;
+        border: 2px solid #374151;
+        margin: 2rem 0;
+    }
+    
+    /* Spacing utilities */
+    .spacing-top {
+        margin-top: 2rem !important;
+    }
+    
+    .spacing-bottom {
+        margin-bottom: 2rem !important;
+    }
+    
+    /* Section headers */
+    .section-header {
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid #374151;
+    }
+    
+    /* Better spacing for tabs content */
+    .stTab {
+        padding: 20px 0;
+    }
+    
+    /* Option cards styling */
+    .option-card {
+        background: #374151;
+        padding: 2rem;
+        border-radius: 12px;
+        text-align: center;
+        flex: 1;
+        border: 1px solid #4B5563;
+        transition: all 0.3s ease;
+    }
+    
+    .option-card:hover {
+        border-color: #FF4B4B;
+        transform: translateY(-3px);
+    }
+</style>
+""", unsafe_allow_html=True)
+
 # Create models directory if it doesn't exist
 os.makedirs("models", exist_ok=True)
 
@@ -39,33 +216,66 @@ if 'trained_models' not in st.session_state:
 if 'evaluation_results' not in st.session_state:
     st.session_state.evaluation_results = {}
 
-# Main title
-st.title("🔬 Medical Synthetic Data Analysis")
-st.markdown(
-    "### Machine Learning Platform for Data Generation, Analysis, and Classification")
-
-# Sidebar configuration
+# Sidebar configuration with gradient header
 with st.sidebar:
-    st.header("Configuration")
-
+    # Sidebar header with gradient
+    st.markdown("""
+    <div style='background: linear-gradient(90deg, #262730, #31333F); 
+                padding: 1.5rem; 
+                border-radius: 12px; 
+                margin-bottom: 2.5rem;
+                border-left: 5px solid #FF4B4B;'>
+        <h2 style='margin: 0; color: white; font-size: 1.5rem;'>⚙️ Configuration Panel</h2>
+        <p style='margin: 0.5rem 0 0 0; color: #9CA3AF; font-size: 0.9rem;'>
+            Configure your data source and settings
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+    
     # Data Source Selection
-    st.subheader(" Data Source")
+    st.markdown("#### 📊 Data Source")
     data_source = st.radio(
         "Choose data source:",
         ["Generate Synthetic Data", "Upload Dataset"],
-        key="data_source"
+        key="data_source",
+        label_visibility="collapsed"
     )
+    
+    st.markdown("---")
 
     if data_source == "Upload Dataset":
-        uploaded_file = st.file_uploader("Upload CSV file", type=['csv'])
+        st.markdown("##### 📁 Upload Your Dataset")
+        uploaded_file = st.file_uploader(
+            "Drag and drop or click to upload CSV",
+            type=['csv'],
+            help="Upload your dataset in CSV format"
+        )
 
         if uploaded_file is not None:
             try:
                 st.session_state.data = pd.read_csv(uploaded_file)
-                st.success(f"Loaded {len(st.session_state.data)} rows")
+                
+                # Success message in a nice container
+                success_container = st.container()
+                with success_container:
+                    st.markdown(f"""
+                    <div style='background: linear-gradient(90deg, #10B981, #34D399); 
+                                color: white; 
+                                padding: 1.2rem; 
+                                border-radius: 10px; 
+                                margin: 1.5rem 0;'>
+                        <div style='display: flex; align-items: center; gap: 15px;'>
+                            <span style='font-size: 2rem;'>✓</span>
+                            <div>
+                                <strong style='font-size: 1.1rem;'>Dataset Loaded Successfully!</strong><br>
+                                <small>{len(st.session_state.data)} rows × {len(st.session_state.data.columns)} columns</small>
+                            </div>
+                        </div>
+                    </div>
+                    """, unsafe_allow_html=True)
 
                 # Target Column Selection
-                st.subheader("Target Column")
+                st.markdown("##### 🎯 Target Column")
                 categorical_cols = st.session_state.data.select_dtypes(
                     include=['object', 'category']).columns.tolist()
 
@@ -83,17 +293,21 @@ with st.sidebar:
                         key="upload_target_column"
                     )
 
-                    # Show class distribution
-                    class_counts = st.session_state.data[target_column_upload].value_counts(
-                    )
-                    st.write(
-                        f"**Classes found:** {', '.join(map(str, class_counts.index.tolist()))}")
+                    # Show class distribution in a card
+                    class_counts = st.session_state.data[target_column_upload].value_counts()
+                    st.markdown("##### 📈 Class Distribution")
+                    for class_name, count in class_counts.items():
+                        percentage = (count / len(st.session_state.data)) * 100
+                        st.progress(
+                            percentage/100,
+                            text=f"{class_name}: {count} samples ({percentage:.1f}%)"
+                        )
                 else:
                     st.warning(
                         "⚠️ No categorical columns found. Please ensure your CSV has a target class column.")
 
                 # Test Size Configuration
-                st.subheader("Train-Test Split")
+                st.markdown("##### 🎲 Train-Test Split")
                 test_size_upload = st.slider(
                     "Test Size (%)",
                     min_value=10,
@@ -102,50 +316,55 @@ with st.sidebar:
                     step=5,
                     key="upload_test_size"
                 ) / 100
-                # st.session_state.upload_test_size = test_size_upload
 
-                # Display split information
+                # Display split information in metrics
                 total_samples = len(st.session_state.data)
                 test_samples = int(total_samples * test_size_upload)
                 train_samples = total_samples - test_samples
 
+                st.markdown("##### 📊 Split Summary")
                 col1, col2, col3 = st.columns(3)
                 with col1:
-                    st.metric("Total Samples", total_samples)
+                    st.metric("Total", f"{total_samples:,}")
                 with col2:
-                    st.metric("Training Samples", train_samples)
+                    st.metric("Train", f"{train_samples:,}")
                 with col3:
-                    st.metric("Testing Samples", test_samples)
+                    st.metric("Test", f"{test_samples:,}")
 
             except Exception as e:
                 st.error(f"Error loading file: {str(e)}")
 
     else:  # Generate Synthetic Data
-        st.subheader("Feature Configuration")
+        st.markdown("##### 🛠️ Feature Configuration")
+        
+        # Feature and class input in expanders
+        with st.expander("📋 Define Features & Classes", expanded=True):
+            features_input = st.text_area(
+                "**Features** (comma-separated)",
+                value="Age, Blood_Pressure, Glucose_Level, BMI",
+                help="Enter feature names separated by commas"
+            )
 
-        # Feature and class input
-        features_input = st.text_area(
-            "Features (comma-separated)",
-            value="Age, Blood_Pressure, Glucose_Level, BMI",
-            help="Enter feature names separated by commas"
-        )
+            classes_input = st.text_area(
+                "**Classes** (comma-separated)",
+                value="Low_Risk, Medium_Risk, High_Risk",
+                help="Enter class names separated by commas"
+            )
 
-        classes_input = st.text_area(
-            "Classes (comma-separated)",
-            value="Low_Risk, Medium_Risk, High_Risk",
-            help="Enter class names separated by commas"
-        )
-
-        features = [f.strip() for f in features_input.split(',') if f.strip()]
-        classes = [c.strip() for c in classes_input.split(',') if c.strip()]
+            features = [f.strip() for f in features_input.split(',') if f.strip()]
+            classes = [c.strip() for c in classes_input.split(',') if c.strip()]
+            
+            if features:
+                st.success(f"✅ {len(features)} features defined")
+            if classes:
+                st.success(f"✅ {len(classes)} classes defined")
 
         # Class-specific settings
-        st.subheader("Class-Specific Settings")
-
+        st.markdown("##### ⚙️ Class-Specific Settings")
         class_params = {}
 
         for class_name in classes:
-            with st.expander(f"{class_name} Settings"):
+            with st.expander(f"📊 {class_name} Configuration", expanded=False):
                 use_custom = st.checkbox(
                     f"Set specific values for {class_name}",
                     key=f"custom_{class_name}"
@@ -153,6 +372,7 @@ with st.sidebar:
 
                 if use_custom:
                     class_params[class_name] = {}
+                    st.markdown(f"**Configure parameters for {class_name}**")
 
                     cols = st.columns(2)
                     for idx, feature in enumerate(features):
@@ -178,109 +398,112 @@ with st.sidebar:
                             }
 
         # Sampling configuration
-        st.subheader("Sampling Configuration")
-
-        n_samples = st.number_input(
-            "Number of Samples",
-            min_value=100,
-            max_value=50000,
-            value=1000,
-            step=100
-        )
-
-        test_size = st.slider(
-            "Test Size (%)",
-            min_value=10,
-            max_value=50,
-            value=20,
-            step=5
-        ) / 100
-
-        # Cross-validation settings
-        use_cv = st.checkbox("Enable K-Fold Cross-Validation", value=True)
-
-        if use_cv:
-            n_folds = st.slider(
-                "Number of Folds (K)",
-                min_value=2,
-                max_value=10,
-                value=5,
-                help="Higher K means more thorough validation but slower training"
+        st.markdown("##### 📈 Sampling Configuration")
+        sampling_container = st.container()
+        with sampling_container:
+            n_samples = st.number_input(
+                "Number of Samples",
+                min_value=100,
+                max_value=50000,
+                value=1000,
+                step=100
             )
-        else:
-            n_folds = None
 
-        # Random state
-        random_seed = st.number_input(
-            "Random Seed",
-            min_value=0,
-            max_value=9999,
-            value=42,
-            help="Set seed for reproducible results"
-        )
+            test_size = st.slider(
+                "Test Size (%)",
+                min_value=10,
+                max_value=50,
+                value=20,
+                step=5
+            ) / 100
 
-        # Data preprocessing
-        st.subheader("🔧 Data Preprocessing")
+        # Advanced settings in expander
+        with st.expander("🔧 Advanced Settings", expanded=False):
+            # Cross-validation settings
+            use_cv = st.checkbox("Enable K-Fold Cross-Validation", value=True)
 
-        scaler_type = st.selectbox(
-            "Feature Scaling Method",
-            ["Standard Scaler", "Min-Max Scaler",
-                "Robust Scaler", "Max-Abs Scaler"]
-        )
+            if use_cv:
+                n_folds = st.slider(
+                    "Number of Folds (K)",
+                    min_value=2,
+                    max_value=10,
+                    value=5,
+                    help="Higher K means more thorough validation but slower training"
+                )
+            else:
+                n_folds = None
 
-        stratified_split = st.checkbox(
-            "Stratified Train-Test Split",
-            value=True,
-            help="Maintains class distribution"
-        )
+            # Random state
+            random_seed = st.number_input(
+                "Random Seed",
+                min_value=0,
+                max_value=9999,
+                value=42,
+                help="Set seed for reproducible results"
+            )
 
-        imbalance_method = st.selectbox(
-            "Class Imbalance Handling",
-            ["None", "SMOTE Oversampling",
-                "Auto Class Weights", "Random Undersampling"],
-            help="Handle imbalanced datasets"
-        )
+            # Data preprocessing
+            st.markdown("###### Data Preprocessing")
+            scaler_type = st.selectbox(
+                "Feature Scaling Method",
+                ["Standard Scaler", "Min-Max Scaler",
+                 "Robust Scaler", "Max-Abs Scaler"]
+            )
+
+            stratified_split = st.checkbox(
+                "Stratified Train-Test Split",
+                value=True,
+                help="Maintains class distribution"
+            )
+
+            imbalance_method = st.selectbox(
+                "Class Imbalance Handling",
+                ["None", "SMOTE Oversampling",
+                 "Auto Class Weights", "Random Undersampling"],
+                help="Handle imbalanced datasets"
+            )
 
         # Performance settings
-        st.subheader("Performance vs Speed Trade-off")
+        st.markdown("##### ⚡ Performance Settings")
+        with st.container():
+            training_mode = st.select_slider(
+                "Training Mode",
+                options=["Fast", "Balanced", "Thorough"],
+                value="Balanced",
+                help="Adjusts iterations and complexity"
+            )
 
-        training_mode = st.select_slider(
-            "Training Mode",
-            options=["Fast", "Balanced", "Thorough"],
-            value="Balanced",
-            help="Adjusts iterations and complexity"
-        )
+            # Map training mode to parameters
+            mode_params = {
+                "Fast": {"max_iter": 500, "n_estimators": 50},
+                "Balanced": {"max_iter": 1000, "n_estimators": 100},
+                "Thorough": {"max_iter": 2000, "n_estimators": 200}
+            }
 
-        # Map training mode to parameters
-        mode_params = {
-            "Fast": {"max_iter": 500, "n_estimators": 50},
-            "Balanced": {"max_iter": 1000, "n_estimators": 100},
-            "Thorough": {"max_iter": 2000, "n_estimators": 200}
-        }
+            # Model Hyperparameters in columns
+            col1, col2 = st.columns(2)
+            with col1:
+                max_iter = st.number_input(
+                    "Max Iterations",
+                    min_value=100,
+                    max_value=10000,
+                    value=mode_params[training_mode]["max_iter"],
+                    step=100,
+                    help="For iterative models like SVC, MLP"
+                )
+            with col2:
+                n_estimators = st.number_input(
+                    "Number of Estimators",
+                    min_value=10,
+                    max_value=1000,
+                    value=mode_params[training_mode]["n_estimators"],
+                    step=10,
+                    help="For ensemble models like Random Forest"
+                )
 
-        # Model Hyperparameters
-        st.subheader("Model Hyperparameters")
-
-        max_iter = st.number_input(
-            "Max Iterations (Iterative Models)",
-            min_value=100,
-            max_value=10000,
-            value=mode_params[training_mode]["max_iter"],
-            step=100,
-            help="Maximum number of iterations for models like SVC, MLP, Linear SVC"
-        )
-
-        n_estimators = st.number_input(
-            "Number of Estimators (Ensemble Models)",
-            min_value=10,
-            max_value=1000,
-            value=mode_params[training_mode]["n_estimators"],
-            step=10,
-            help="Number of trees/estimators for Random Forest, Extra Trees, AdaBoost"
-        )
-
-        # Generate button
-        if st.button("Generate Data", type="primary", use_container_width=True):
+        # Generate button with icon
+        st.markdown("---")
+        if st.button("🚀 Generate Data", type="primary", use_container_width=True):
             with st.spinner("Generating synthetic data..."):
                 try:
                     st.session_state.data = generate_synthetic_data(
@@ -291,34 +514,41 @@ with st.sidebar:
                         random_state=random_seed
                     )
                     st.success(
-                        f"Generated {n_samples} samples successfully!")
+                        f"✅ Generated {n_samples} samples successfully!")
+                    
+                    # Show quick preview
+                    with st.expander("📋 Quick Preview", expanded=True):
+                        st.dataframe(st.session_state.data.head(), use_container_width=True)
+                        
                 except Exception as e:
-                    st.error(f"Error generating data: {str(e)}")
+                    st.error(f"❌ Error generating data: {str(e)}")
 
 # Main content area
 if st.session_state.data is not None:
     df = st.session_state.data
 
-    # Create tabs
+    # Create tabs with icons and better spacing
     tab1, tab2, tab3, tab4 = st.tabs([
-        "Data Overview",
-        "Exploratory Analysis",
-        "Model Training",
-        "Model Evaluation"
+        "📊  Data Overview",
+        "🔍  Exploratory Analysis", 
+        "🤖  Model Training",
+        "📈  Model Evaluation"
     ])
 
     # Tab 1: Data Overview
     with tab1:
-        st.header("Data Overview")
-
+        st.markdown('<div class="spacing-bottom"></div>', unsafe_allow_html=True)
+        st.markdown('<h2 class="gradient-text">📊 Dataset Overview</h2>', unsafe_allow_html=True)
+        
+        # Stats cards in a grid
+        st.markdown("##### 📈 Dataset Statistics")
+        
         col1, col2, col3, col4 = st.columns(4)
-
+        
         with col1:
-            st.metric("Total Samples", len(df))
-
+            st.metric("Total Samples", f"{len(df):,}")
         with col2:
-            st.metric("Features", len(df.columns) - 1)
-
+            st.metric("Features", f"{len(df.columns) - 1}")
         with col3:
             if 'Class' in df.columns:
                 st.metric("Classes", df['Class'].nunique())
@@ -327,191 +557,164 @@ if st.session_state.data is not None:
                     df.select_dtypes(include=['object']).columns) > 0 else None
                 if target_col:
                     st.metric("Classes", df[target_col].nunique())
-
         with col4:
-            st.metric("Missing Values", df.isnull().sum().sum())
+            missing = df.isnull().sum().sum()
+            st.metric("Missing Values", f"{missing:,}", 
+                     delta=f"{(missing/(len(df)*len(df.columns))*100):.1f}%" if missing > 0 else None,
+                     delta_color="inverse")
 
-        # Additional metrics row for uploaded datasets
-        if data_source == "Upload Dataset" and 'upload_test_size' in st.session_state:
-            st.divider()
-            st.subheader("Data Split Information")
+        # Data preview section
+        st.markdown("##### 👀 Data Preview")
+        preview_container = st.container()
+        with preview_container:
+            st.dataframe(
+                df.head(10), 
+                use_container_width=True,
+                height=350
+            )
+        
+        # Statistical summary
+        st.markdown("##### 📋 Statistical Summary")
+        with st.expander("View Detailed Statistics", expanded=True):
+            st.dataframe(
+                generate_summary_statistics(df), 
+                use_container_width=True,
+                height=400
+            )
 
-            total_samples = len(df)
-            test_samples = int(
-                total_samples * st.session_state.upload_test_size)
-            train_samples = total_samples - test_samples
-
-            metric_cols = st.columns(4)
-
-            with metric_cols[0]:
-                st.metric("Total Samples", total_samples)
-
-            with metric_cols[1]:
-                st.metric("Training Samples", f"{train_samples}",
-                          f"{(train_samples/total_samples*100):.1f}%")
-
-            with metric_cols[2]:
-                st.metric("Testing Samples", f"{test_samples}",
-                          f"{(test_samples/total_samples*100):.1f}%")
-
-            with metric_cols[3]:
-                # For uploaded data, this shows original data count
-                st.metric("Generated Data Samples",
-                          "N/A" if data_source == "Upload Dataset" else total_samples)
-
-        st.subheader("Dataset Preview")
-        st.dataframe(df.head(10), use_container_width=True)
-
-        st.subheader("Statistical Summary")
-        st.dataframe(generate_summary_statistics(df), use_container_width=True)
-
-        # Download button
+        # Download section
+        st.markdown("---")
+        st.markdown("##### 💾 Export Dataset")
         csv = df.to_csv(index=False).encode('utf-8')
-        st.download_button(
-            label="📥 Download Dataset (CSV)",
-            data=csv,
-            file_name=f"synthetic_data_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-            mime="text/csv"
-        )
+        
+        col1, col2, col3 = st.columns([1, 2, 1])
+        with col2:
+            st.download_button(
+                label="📥 Download Dataset (CSV)",
+                data=csv,
+                file_name=f"synthetic_data_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
 
     # Tab 2: Exploratory Analysis
     with tab2:
-        st.header("Exploratory Data Analysis")
-
-        # Class distribution
+        st.markdown('<div class="spacing-bottom"></div>', unsafe_allow_html=True)
+        st.markdown('<h2 class="gradient-text">🔍 Exploratory Data Analysis</h2>', unsafe_allow_html=True)
+        
+        # Class distribution section
         if 'Class' in df.columns:
-            st.subheader("Class Distribution")
-            fig = plot_class_distribution(df, 'Class')
-            if fig:
-                st.plotly_chart(fig, use_container_width=True)
+            st.markdown("##### 📊 Class Distribution")
+            col1, col2 = st.columns([3, 1])
+            with col1:
+                fig = plot_class_distribution(df, 'Class')
+                if fig:
+                    st.plotly_chart(fig, use_container_width=True, theme=None)
+            with col2:
+                class_counts = df['Class'].value_counts()
+                for class_name, count in class_counts.items():
+                    percentage = (count / len(df)) * 100
+                    st.metric(class_name, f"{count:,}", f"{percentage:.1f}%")
 
         # Feature distributions
-        st.subheader("Feature Distributions")
+        st.markdown("##### 📈 Feature Distributions")
         numerical_features = df.select_dtypes(
             include=[np.number]).columns.tolist()
 
         if numerical_features:
-            fig = plot_distributions(df, numerical_features)
-            st.pyplot(fig)
+            with st.expander("View All Distributions", expanded=True):
+                fig = plot_distributions(df, numerical_features)
+                st.pyplot(fig)
 
         # Correlation matrix
-        st.subheader("Correlation Matrix")
-        fig = plot_correlations(df)
-        st.pyplot(fig)
+        st.markdown("##### 🔗 Correlation Matrix")
+        corr_container = st.container()
+        with corr_container:
+            fig = plot_correlations(df)
+            st.pyplot(fig)
 
-        # Feature by class
+        # Feature by class visualization
         if 'Class' in df.columns and numerical_features:
-            st.subheader("Feature Distribution by Class")
-
-            selected_feature = st.selectbox(
-                "Select feature to visualize:",
-                numerical_features
-            )
-
-            fig = plot_feature_by_class(df, selected_feature, 'Class')
-            if fig:
-                st.plotly_chart(fig, use_container_width=True)
+            st.markdown("##### 📊 Feature Analysis by Class")
+            
+            col1, col2 = st.columns([1, 3])
+            with col1:
+                selected_feature = st.selectbox(
+                    "Select Feature:",
+                    numerical_features,
+                    key="feature_select"
+                )
+            with col2:
+                fig = plot_feature_by_class(df, selected_feature, 'Class')
+                if fig:
+                    st.plotly_chart(fig, use_container_width=True, theme=None)
 
         # Feature Visualization (2D and 3D)
         if 'Class' in df.columns and len(numerical_features) >= 2:
-            st.subheader("Feature Visualization")
+            st.markdown("##### 🎨 Feature Visualization")
             
-            # Create columns for plot type selection
-            plot_col1, plot_col2 = st.columns([1, 3])
+            # Visualization type selector
+            viz_type = st.radio(
+                "Visualization Type:",
+                ["2D Scatter Plot", "3D Scatter Plot"],
+                horizontal=True,
+                key="viz_type"
+            )
             
-            with plot_col1:
-                st.markdown("**Select plot type**")
-                plot_type = st.radio(
-                    "Select plot type",
-                    options=["2D Plot", "3D Plot"],
-                    key="plot_type_radio",
-                    label_visibility="collapsed"
-                )
-            
-            with plot_col2:
-                if plot_type == "2D Plot":
-                    # 2D Plot Controls
-                    st.markdown("**Select features**")
-                    feat_col1, feat_col2 = st.columns(2)
-                    
-                    with feat_col1:
-                        x_feature_2d = st.selectbox(
-                            "Select X-axis feature",
-                            numerical_features,
-                            key="x_feature_2d"
-                        )
-                    
-                    with feat_col2:
-                        # Filter out the selected X feature from Y options
-                        y_options_2d = [f for f in numerical_features if f != x_feature_2d]
-                        if y_options_2d:
-                            y_feature_2d = st.selectbox(
-                                "Select Y-axis feature",
-                                y_options_2d,
-                                key="y_feature_2d"
-                            )
-                        else:
-                            y_feature_2d = numerical_features[0]
-                    
-                    # Plot 2D visualization
-                    if x_feature_2d and y_feature_2d:
-                        fig_2d = plot_2d_features(df, x_feature_2d, y_feature_2d, 'Class')
-                        if fig_2d:
-                            st.plotly_chart(fig_2d, use_container_width=True)
-                        else:
-                            st.warning("Plotly is required for 2D visualization. Please install plotly.")
+            if viz_type == "2D Scatter Plot":
+                col1, col2 = st.columns(2)
+                with col1:
+                    x_feature = st.selectbox(
+                        "X-axis Feature",
+                        numerical_features,
+                        key="x_feature_2d"
+                    )
+                with col2:
+                    y_options = [f for f in numerical_features if f != x_feature]
+                    y_feature = st.selectbox(
+                        "Y-axis Feature",
+                        y_options if y_options else numerical_features,
+                        key="y_feature_2d"
+                    )
                 
-                elif plot_type == "3D Plot" and len(numerical_features) >= 3:
-                    # 3D Plot Controls
-                    st.markdown("**Select features**")
-                    feat_col1, feat_col2, feat_col3 = st.columns(3)
-                    
-                    with feat_col1:
-                        x_feature_3d = st.selectbox(
-                            "Select X-axis feature",
-                            numerical_features,
-                            key="x_feature_3d"
-                        )
-                    
-                    with feat_col2:
-                        # Filter out selected X feature
-                        y_options_3d = [f for f in numerical_features if f != x_feature_3d]
-                        if y_options_3d:
-                            y_feature_3d = st.selectbox(
-                                "Select Y-axis feature",
-                                y_options_3d,
-                                key="y_feature_3d"
-                            )
-                        else:
-                            y_feature_3d = numerical_features[0]
-                    
-                    with feat_col3:
-                        # Filter out both X and Y features
-                        z_options_3d = [f for f in numerical_features if f not in [x_feature_3d, y_feature_3d]]
-                        if z_options_3d:
-                            z_feature_3d = st.selectbox(
-                                "Select Z-axis feature",
-                                z_options_3d,
-                                key="z_feature_3d"
-                            )
-                        else:
-                            z_feature_3d = numerical_features[0]
-                    
-                    # Plot 3D visualization
-                    if x_feature_3d and y_feature_3d and z_feature_3d:
-                        fig_3d = plot_3d_features(df, x_feature_3d, y_feature_3d, z_feature_3d, 'Class')
-                        if fig_3d:
-                            st.plotly_chart(fig_3d, use_container_width=True)
-                        else:
-                            st.warning("Plotly is required for 3D visualization. Please install plotly.")
+                if x_feature and y_feature:
+                    fig_2d = plot_2d_features(df, x_feature, y_feature, 'Class')
+                    if fig_2d:
+                        st.plotly_chart(fig_2d, use_container_width=True, theme=None)
+            
+            elif viz_type == "3D Scatter Plot" and len(numerical_features) >= 3:
+                col1, col2, col3 = st.columns(3)
+                with col1:
+                    x_feature = st.selectbox(
+                        "X-axis Feature",
+                        numerical_features,
+                        key="x_feature_3d"
+                    )
+                with col2:
+                    y_options = [f for f in numerical_features if f != x_feature]
+                    y_feature = st.selectbox(
+                        "Y-axis Feature",
+                        y_options if y_options else numerical_features,
+                        key="y_feature_3d"
+                    )
+                with col3:
+                    z_options = [f for f in numerical_features if f not in [x_feature, y_feature]]
+                    z_feature = st.selectbox(
+                        "Z-axis Feature",
+                        z_options if z_options else numerical_features,
+                        key="z_feature_3d"
+                    )
                 
-                elif plot_type == "3D Plot" and len(numerical_features) < 3:
-                    st.warning("⚠️ 3D visualization requires at least 3 numerical features. Please add more features to your dataset.")
+                if x_feature and y_feature and z_feature:
+                    fig_3d = plot_3d_features(df, x_feature, y_feature, z_feature, 'Class')
+                    if fig_3d:
+                        st.plotly_chart(fig_3d, use_container_width=True, theme=None)
 
     # Tab 3: Model Training
     with tab3:
-        st.header("Model Training")
-
+        st.markdown('<div class="spacing-bottom"></div>', unsafe_allow_html=True)
+        st.markdown('<h2 class="gradient-text">🤖 Model Training</h2>', unsafe_allow_html=True)
+        
         # Determine target column
         if 'Class' in df.columns:
             target_column = 'Class'
@@ -527,242 +730,272 @@ if st.session_state.data is not None:
                 st.error("No categorical column found for classification target.")
                 st.stop()
 
-        # Display dataset information
-        st.info(
-            f"Target Column: **{target_column}** | Classes: **{df[target_column].nunique()}**")
+        # Info card
+        st.markdown("##### 📋 Dataset Information")
+        info_cols = st.columns(3)
+        with info_cols[0]:
+            st.metric("Target Column", target_column)
+        with info_cols[1]:
+            st.metric("Number of Classes", df[target_column].nunique())
+        with info_cols[2]:
+            st.metric("Total Features", len(df.columns) - 1)
 
-        # Show data split metrics
+        # Data split metrics
+        st.markdown("##### 🎯 Data Split Configuration")
         actual_test_size = st.session_state.get(
             'upload_test_size', test_size if data_source == "Generate Synthetic Data" else 0.2)
         total_count = len(df)
         test_count = int(total_count * actual_test_size)
         train_count = total_count - test_count
 
-        metric_row = st.columns(4)
-        with metric_row[0]:
-            st.metric("Total Samples", total_count)
-        with metric_row[1]:
-            st.metric("Training Samples", train_count)
-        with metric_row[2]:
-            st.metric("Testing Samples", test_count)
-        with metric_row[3]:
+        metric_cols = st.columns(4)
+        with metric_cols[0]:
+            st.metric("Total Samples", f"{total_count:,}")
+        with metric_cols[1]:
+            st.metric("Training Set", f"{train_count:,}", 
+                     f"{(train_count/total_count*100):.1f}%")
+        with metric_cols[2]:
+            st.metric("Testing Set", f"{test_count:,}", 
+                     f"{(test_count/total_count*100):.1f}%")
+        with metric_cols[3]:
             if data_source == "Generate Synthetic Data":
-                st.metric("Generated Data Samples", total_count)
+                st.metric("Data Source", "Generated")
             else:
-                st.metric("Uploaded Data", "✓")
+                st.metric("Data Source", "Uploaded")
 
         # Algorithm selection
-        st.subheader("Select Algorithms")
-
+        st.markdown("##### 🤖 Algorithm Selection")
+        
         all_algorithms = list(get_all_algorithms().keys())
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-            selected_algorithms = st.multiselect(
-                "Choose algorithms to train:",
-                all_algorithms,
-                default=["Random Forest Classifier", "Gaussian Naive Bayes"]
-            )
-
-        with col2:
-            if selected_algorithms:
-                st.info(f"{len(selected_algorithms)} algorithm(s) selected")
+        
+        selected_algorithms = st.multiselect(
+            "Choose algorithms to train:",
+            all_algorithms,
+            default=["Random Forest Classifier", "Gaussian Naive Bayes"],
+            help="Select multiple algorithms for comparison"
+        )
+        
+        if selected_algorithms:
+            st.info(f"✅ {len(selected_algorithms)} algorithm(s) selected")
+            
+            # Display selected algorithms in chips
+            cols = st.columns(4)
+            for idx, algo in enumerate(selected_algorithms):
+                with cols[idx % 4]:
+                    st.markdown(f"""
+                    <div style='background: #262730; 
+                                padding: 0.6rem 1rem; 
+                                border-radius: 25px; 
+                                text-align: center;
+                                border: 1px solid #31333F;
+                                margin: 0.3rem 0;
+                                font-size: 0.9rem;'>
+                        <small>{algo}</small>
+                    </div>
+                    """, unsafe_allow_html=True)
 
         # Train button
-        if st.button("Train Models", type="primary", use_container_width=True):
-            if not selected_algorithms:
-                st.warning("Please select at least one algorithm.")
-            else:
-                with st.spinner("Training models..."):
-                    try:
-                        # Preprocess data
-                        scaler_map = {
-                            "Standard Scaler": "standard",
-                            "Min-Max Scaler": "minmax",
-                            "Robust Scaler": "robust",
-                            "Max-Abs Scaler": "maxabs"
-                        }
+        st.markdown("---")
+        train_col1, train_col2, train_col3 = st.columns([1, 2, 1])
+        with train_col2:
+            if st.button("🚀 Train Models", type="primary", use_container_width=True):
+                if not selected_algorithms:
+                    st.warning("⚠️ Please select at least one algorithm.")
+                else:
+                    with st.spinner("Training models..."):
+                        try:
+                            # Preprocess data
+                            scaler_map = {
+                                "Standard Scaler": "standard",
+                                "Min-Max Scaler": "minmax",
+                                "Robust Scaler": "robust",
+                                "Max-Abs Scaler": "maxabs"
+                            }
 
-                        X_train, X_test, y_train, y_test, scaler = preprocess_data(
-                            df,
-                            target_column=target_column,
-                            scaler_type=scaler_map[scaler_type],
-                            test_size=actual_test_size,
-                            random_state=random_seed,
-                            stratify=stratified_split
-                        )
-
-                        # Store split information in session state
-                        st.session_state.train_test_info = {
-                            'total_samples': len(df),
-                            'training_samples': len(X_train),
-                            'testing_samples': len(X_test),
-                            'generated_samples': len(df) if data_source == "Generate Synthetic Data" else 0
-                        }
-
-                        # Handle imbalance
-                        imbalance_map = {
-                            "None": "none",
-                            "SMOTE Oversampling": "smote",
-                            "Random Undersampling": "undersample"
-                        }
-
-                        if imbalance_method != "Auto Class Weights":
-                            X_train, y_train = handle_imbalance(
-                                X_train, y_train,
-                                method=imbalance_map[imbalance_method],
-                                random_state=random_seed
+                            X_train, X_test, y_train, y_test, scaler = preprocess_data(
+                                df,
+                                target_column=target_column,
+                                scaler_type=scaler_map[scaler_type],
+                                test_size=actual_test_size,
+                                random_state=random_seed,
+                                stratify=stratified_split
                             )
 
-                        # Get class weights if needed
-                        class_weight = None
-                        if imbalance_method == "Auto Class Weights":
-                            class_weight = get_class_weights(y_train)
+                            # Store split information in session state
+                            st.session_state.train_test_info = {
+                                'total_samples': len(df),
+                                'training_samples': len(X_train),
+                                'testing_samples': len(X_test),
+                                'generated_samples': len(df) if data_source == "Generate Synthetic Data" else 0
+                            }
 
-                        # Train models
-                        models = train_models(
-                            X_train, y_train,
-                            algorithms=selected_algorithms,
-                            class_weight=class_weight,
-                            n_estimators=n_estimators,
-                            max_iter=max_iter
-                        )
+                            # Handle imbalance
+                            imbalance_map = {
+                                "None": "none",
+                                "SMOTE Oversampling": "smote",
+                                "Random Undersampling": "undersample"
+                            }
 
-                        # Evaluate models
-                        results = {}
+                            if imbalance_method != "Auto Class Weights":
+                                X_train, y_train = handle_imbalance(
+                                    X_train, y_train,
+                                    method=imbalance_map[imbalance_method],
+                                    random_state=random_seed
+                                )
 
-                        progress_bar = st.progress(0)
-                        status_text = st.empty()
+                            # Get class weights if needed
+                            class_weight = None
+                            if imbalance_method == "Auto Class Weights":
+                                class_weight = get_class_weights(y_train)
 
-                        for idx, (model_name, model) in enumerate(models.items()):
-                            status_text.text(f"Evaluating {model_name}...")
+                            # Train models
+                            models = train_models(
+                                X_train, y_train,
+                                algorithms=selected_algorithms,
+                                class_weight=class_weight,
+                                n_estimators=n_estimators,
+                                max_iter=max_iter
+                            )
 
-                            # Standard evaluation
-                            eval_result = evaluate_model(
-                                model, X_test, y_test, model_name)
+                            # Evaluate models
+                            results = {}
 
-                            # Cross-validation if enabled
-                            if use_cv:
-                                cv_result = cross_validate_model(
-                                    model, X_train, y_train, cv=n_folds)
-                                eval_result['cv_results'] = cv_result
+                            progress_bar = st.progress(0)
+                            status_text = st.empty()
 
-                            results[model_name] = eval_result
+                            for idx, (model_name, model) in enumerate(models.items()):
+                                status_text.text(f"Evaluating {model_name}...")
 
-                            # Save model
-                            model_path = f"models/{model_name.replace(' ', '_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pkl"
-                            scaler_path = f"models/scaler_{model_name.replace(' ', '_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pkl"
+                                # Standard evaluation
+                                eval_result = evaluate_model(
+                                    model, X_test, y_test, model_name)
 
-                            joblib.dump(model, model_path)
-                            joblib.dump(scaler, scaler_path)
+                                # Cross-validation if enabled
+                                if use_cv:
+                                    cv_result = cross_validate_model(
+                                        model, X_train, y_train, cv=n_folds)
+                                    eval_result['cv_results'] = cv_result
 
-                            eval_result['model_path'] = model_path
-                            eval_result['scaler_path'] = scaler_path
+                                results[model_name] = eval_result
 
-                            progress_bar.progress((idx + 1) / len(models))
+                                # Save model
+                                model_path = f"models/{model_name.replace(' ', '_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pkl"
+                                scaler_path = f"models/scaler_{model_name.replace(' ', '_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pkl"
 
-                        st.session_state.trained_models = models
-                        st.session_state.evaluation_results = results
+                                joblib.dump(model, model_path)
+                                joblib.dump(scaler, scaler_path)
 
-                        status_text.empty()
-                        progress_bar.empty()
+                                eval_result['model_path'] = model_path
+                                eval_result['scaler_path'] = scaler_path
 
-                        st.success(
-                            f"Successfully trained {len(models)} model(s)!")
+                                progress_bar.progress((idx + 1) / len(models))
 
-                        # Display training summary
-                        st.subheader("Training Summary")
-                        summary_cols = st.columns(4)
+                            st.session_state.trained_models = models
+                            st.session_state.evaluation_results = results
 
-                        info = st.session_state.train_test_info
+                            status_text.empty()
+                            progress_bar.empty()
 
-                        with summary_cols[0]:
-                            st.metric("Total Samples", info['total_samples'])
-                        with summary_cols[1]:
-                            st.metric("Training Samples",
-                                      info['training_samples'])
-                        with summary_cols[2]:
-                            st.metric("Testing Samples",
-                                      info['testing_samples'])
-                        with summary_cols[3]:
-                            if info['generated_samples'] > 0:
-                                st.metric("Generated Data Samples",
-                                          info['generated_samples'])
-                            else:
-                                st.metric("Data Source", "Uploaded CSV")
+                            # Success message
+                            st.success(f"✅ Successfully trained {len(models)} model(s)!")
+                            
+                            # Training summary
+                            st.balloons()
+                            
+                            # Display training summary in columns
+                            st.markdown("##### 📊 Training Summary")
+                            summary_cols = st.columns(4)
+                            info = st.session_state.train_test_info
 
-                    except Exception as e:
-                        st.error(f"Error during training: {str(e)}")
-                        import traceback
-                        st.code(traceback.format_exc())
+                            with summary_cols[0]:
+                                st.metric("Total Samples", f"{info['total_samples']:,}")
+                            with summary_cols[1]:
+                                st.metric("Training Samples", f"{info['training_samples']:,}")
+                            with summary_cols[2]:
+                                st.metric("Testing Samples", f"{info['testing_samples']:,}")
+                            with summary_cols[3]:
+                                if info['generated_samples'] > 0:
+                                    st.metric("Data Type", "Synthetic")
+                                else:
+                                    st.metric("Data Type", "Real")
+
+                        except Exception as e:
+                            st.error(f"❌ Error during training: {str(e)}")
+                            import traceback
+                            with st.expander("See error details"):
+                                st.code(traceback.format_exc())
 
     # Tab 4: Model Evaluation
     with tab4:
-        st.header("Model Evaluation")
-
+        st.markdown('<div class="spacing-bottom"></div>', unsafe_allow_html=True)
+        st.markdown('<h2 class="gradient-text">📈 Model Evaluation</h2>', unsafe_allow_html=True)
+        
         if st.session_state.evaluation_results:
             results = st.session_state.evaluation_results
 
             # Model comparison table
-            st.subheader("Model Comparison")
+            st.markdown("##### 📊 Model Comparison")
             comparison_df = compare_models(results)
-            st.dataframe(comparison_df, use_container_width=True)
-
-            # Detailed results for each model
-            st.subheader("Detailed Results")
-
-            selected_model = st.selectbox(
-                "Select model for detailed analysis:",
-                list(results.keys())
+            st.dataframe(
+                comparison_df.style.background_gradient(subset=['Accuracy', 'Precision', 'Recall', 'F1-Score'], 
+                                                      cmap='RdYlGn'),
+                use_container_width=True,
+                height=400
             )
 
+            # Detailed results for each model
+            st.markdown("##### 🔍 Detailed Analysis")
+            
+            col1, col2 = st.columns([1, 2])
+            with col1:
+                selected_model = st.selectbox(
+                    "Select Model:",
+                    list(results.keys()),
+                    key="model_select"
+                )
+            
             if selected_model:
                 result = results[selected_model]
-
-                # Metrics
-                col1, col2, col3, col4 = st.columns(4)
-
-                with col1:
-                    st.metric("Accuracy", f"{result['accuracy']:.4f}")
-
+                
                 with col2:
-                    st.metric("Precision", f"{result['precision']:.4f}")
-
-                with col3:
-                    st.metric("Recall", f"{result['recall']:.4f}")
-
-                with col4:
-                    st.metric("F1-Score", f"{result['f1_score']:.4f}")
+                    # Performance metrics in cards
+                    st.markdown("##### 📈 Performance Metrics")
+                    metric_cols = st.columns(4)
+                    
+                    with metric_cols[0]:
+                        st.metric("Accuracy", f"{result['accuracy']:.4f}")
+                    with metric_cols[1]:
+                        st.metric("Precision", f"{result['precision']:.4f}")
+                    with metric_cols[2]:
+                        st.metric("Recall", f"{result['recall']:.4f}")
+                    with metric_cols[3]:
+                        st.metric("F1-Score", f"{result['f1_score']:.4f}")
 
                 # Cross-validation results
                 if 'cv_results' in result:
-                    st.subheader("Cross-Validation Results")
+                    st.markdown("##### 🔄 Cross-Validation Results")
                     cv_results = result['cv_results']
-
+                    
                     cv_cols = st.columns(4)
-
+                    
                     with cv_cols[0]:
                         st.metric(
                             "CV Accuracy",
                             f"{cv_results['test_accuracy']['mean']:.4f}",
                             f"±{cv_results['test_accuracy']['std']:.4f}"
                         )
-
                     with cv_cols[1]:
                         st.metric(
                             "CV Precision",
                             f"{cv_results['test_precision']['mean']:.4f}",
                             f"±{cv_results['test_precision']['std']:.4f}"
                         )
-
                     with cv_cols[2]:
                         st.metric(
                             "CV Recall",
                             f"{cv_results['test_recall']['mean']:.4f}",
                             f"±{cv_results['test_recall']['std']:.4f}"
                         )
-
                     with cv_cols[3]:
                         st.metric(
                             "CV F1-Score",
@@ -771,74 +1004,171 @@ if st.session_state.data is not None:
                         )
 
                 # Confusion matrix
-                st.subheader("Confusion Matrix")
-
-                # Get class names
-                if 'Class' in df.columns:
-                    class_names = sorted(df['Class'].unique())
-                else:
-                    class_names = None
-
-                fig = plot_confusion_matrix(
-                    result['confusion_matrix'], class_names)
-                st.pyplot(fig)
-
-                # Classification report
-                st.subheader("Classification Report")
-                report_df = pd.DataFrame(
-                    result['classification_report']).transpose()
-                st.dataframe(report_df, use_container_width=True)
-
-                # Model files
-                st.subheader("Saved Model Files")
-
-                col1, col2 = st.columns(2)
-
+                st.markdown("##### 🎯 Confusion Matrix")
+                col1, col2 = st.columns([2, 1])
                 with col1:
-                    st.code(result.get('model_path', 'Not saved'))
+                    # Get class names
+                    if 'Class' in df.columns:
+                        class_names = sorted(df['Class'].unique())
+                    else:
+                        class_names = None
 
+                    fig = plot_confusion_matrix(
+                        result['confusion_matrix'], class_names)
+                    st.pyplot(fig)
+                
                 with col2:
+                    st.markdown("##### 📊 Classification Report")
+                    report_df = pd.DataFrame(
+                        result['classification_report']).transpose()
+                    st.dataframe(report_df, use_container_width=True)
+
+                # Model files section
+                st.markdown("##### 💾 Saved Files")
+                
+                file_cols = st.columns(2)
+                with file_cols[0]:
+                    st.markdown("**Model File**")
+                    st.code(result.get('model_path', 'Not saved'))
+                    if result.get('model_path'):
+                        with open(result['model_path'], 'rb') as f:
+                            st.download_button(
+                                label="📥 Download Model",
+                                data=f,
+                                file_name=os.path.basename(result['model_path']),
+                                mime="application/octet-stream",
+                                use_container_width=True
+                            )
+                
+                with file_cols[1]:
+                    st.markdown("**Scaler File**")
                     st.code(result.get('scaler_path', 'Not saved'))
+                    if result.get('scaler_path'):
+                        with open(result['scaler_path'], 'rb') as f:
+                            st.download_button(
+                                label="📥 Download Scaler",
+                                data=f,
+                                file_name=os.path.basename(result['scaler_path']),
+                                mime="application/octet-stream",
+                                use_container_width=True
+                            )
 
         else:
-            st.info(
-                "👆 Train models in the 'Model Training' tab to see evaluation results.")
+            # No models trained yet
+            st.markdown("""
+            <div style='text-align: center; padding: 4rem; background: #262730; border-radius: 15px; margin: 2rem 0;'>
+                <h3 style='color: #9CA3AF; font-size: 1.5rem;'>🚀 No Models Trained Yet</h3>
+                <p style='color: #6B7280; font-size: 1.1rem; margin: 1rem 0 2rem 0;'>
+                    Go to the <strong style='color: #FF4B4B;'>Model Training</strong> tab to train your first model!
+                </p>
+                <div style='font-size: 5rem; margin: 2rem;'>🤖</div>
+            </div>
+            """, unsafe_allow_html=True)
 
 else:
-    # Welcome screen
-    st.info(
-        "👈 Configure and generate data using the sidebar, or upload your own dataset.")
-
+    # Welcome screen with enhanced design - Fixed as requested
     st.markdown("""
-    ## Welcome to Medical Synthetic Data Analysis Platform
+    <div class="welcome-section">
+        <div style='text-align: center; margin-bottom: 3rem;'>
+            <h1 style='font-size: 3.5rem; margin-bottom: 1rem; background: linear-gradient(90deg, #FF4B4B, #FF6B6B); 
+                       -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800;'>
+                🔬 Medical Data Analysis Platform
+            </h1>
+            <p style='font-size: 1.3rem; color: #9CA3AF; max-width: 800px; margin: 0 auto; line-height: 1.6;'>
+                An advanced platform for synthetic data generation, exploratory analysis, and machine learning model development
+            </p>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
     
-    This platform allows you to:
+    # Feature cards with better spacing
+    st.markdown('<div class="spacing-bottom"></div>', unsafe_allow_html=True)
     
-    1. **Generate Custom Synthetic Data**
-       - Define features and classes
-       - Configure class-specific distributions
-       - Set sample sizes and parameters
+    col1, col2, col3 = st.columns(3)
     
-    2. **Upload Your Own Datasets**
-       - Support for CSV files
-       - Automatic data type detection
+    with col1:
+        st.markdown("""
+        <div class="feature-card">
+            <div style='font-size: 3rem; margin-bottom: 1.5rem; text-align: center;'>📊</div>
+            <h3 style='color: white; text-align: center; margin-bottom: 1rem;'>Data Generation</h3>
+            <p style='color: #9CA3AF; line-height: 1.6;'>
+                Create custom synthetic datasets with configurable features, classes, and distributions tailored for medical research.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
     
-    3. **Perform Exploratory Data Analysis**
-       - Statistical summaries
-       - Distribution visualizations
-       - Correlation analysis
+    with col2:
+        st.markdown("""
+        <div class="feature-card" style='border-left-color: #3B82F6;'>
+            <div style='font-size: 3rem; margin-bottom: 1.5rem; text-align: center;'>🔍</div>
+            <h3 style='color: white; text-align: center; margin-bottom: 1rem;'>Exploratory Analysis</h3>
+            <p style='color: #9CA3AF; line-height: 1.6;'>
+                Comprehensive statistical analysis, interactive visualization, and correlation studies with advanced plotting capabilities.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
     
-    4. **Train Multiple ML Models**
-       - 10+ classification algorithms
-       - Cross-validation support
-       - Hyperparameter configuration
+    with col3:
+        st.markdown("""
+        <div class="feature-card" style='border-left-color: #10B981;'>
+            <div style='font-size: 3rem; margin-bottom: 1.5rem; text-align: center;'>🤖</div>
+            <h3 style='color: white; text-align: center; margin-bottom: 1rem;'>ML Modeling</h3>
+            <p style='color: #9CA3AF; line-height: 1.6;'>
+                Train, evaluate, and compare multiple machine learning algorithms with cross-validation and hyperparameter tuning.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
     
-    5. **Evaluate and Compare Models**
-       - Comprehensive metrics
-       - Confusion matrices
-       - Model comparison tables
+    # Get Started section - FIXED: Using proper Streamlit components instead of raw HTML
+    st.markdown("""
+    <div style='background: linear-gradient(135deg, #262730 0%, #1F2937 100%); 
+                padding: 3rem; 
+                border-radius: 20px; 
+                margin-top: 3rem;
+                border: 2px solid #374151;'>
+        <h2 style='color: white; text-align: center; margin-bottom: 1.5rem; font-size: 2rem;'>🚀 Get Started</h2>
+        <p style='color: #9CA3AF; text-align: center; margin-bottom: 2.5rem; font-size: 1.1rem; line-height: 1.6;'>
+            Choose your preferred data source and start exploring the power of medical data analysis.
+            Upload your own dataset or generate synthetic data for research and experimentation.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
     
-    ### Get Started
+    # Option cards using Streamlit columns and containers
+    col1, col2 = st.columns(2, gap="large")
     
-    Use the sidebar to configure your data source and start analyzing!
-    """)
+    with col1:
+        with st.container():
+            st.markdown("""
+            <div class="option-card">
+                <div style='font-size: 2.5rem; margin-bottom: 1rem;'>📁</div>
+                <h4 style='color: white; margin-bottom: 0.8rem; font-size: 1.3rem;'>Upload Dataset</h4>
+                <p style='color: #9CA3AF; font-size: 1rem; margin: 0; line-height: 1.5;'>
+                    Use your own CSV data for analysis. Perfect for existing medical datasets and research projects.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+    
+    with col2:
+        with st.container():
+            st.markdown("""
+            <div class="option-card">
+                <div style='font-size: 2.5rem; margin-bottom: 1rem;'>⚡</div>
+                <h4 style='color: white; margin-bottom: 0.8rem; font-size: 1.3rem;'>Generate Data</h4>
+                <p style='color: #9CA3AF; font-size: 1rem; margin: 0; line-height: 1.5;'>
+                    Create synthetic medical data with customizable parameters. Ideal for testing and simulation.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+    
+    # Instruction section
+    st.markdown("""
+    <div style='text-align: center; padding-top: 2.5rem; margin-top: 2.5rem; border-top: 1px solid #4B5563;'>
+        <p style='color: #D1D5DB; font-size: 1.2rem; margin-bottom: 1rem; font-weight: 500;'>
+            👈 <strong>Select an option from the sidebar to begin your analysis</strong>
+        </p>
+        <p style='color: #9CA3AF; font-size: 1rem; line-height: 1.5;'>
+            Configure your data source, set parameters, and start exploring immediately
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
